@@ -1,0 +1,10 @@
+## Interface: 16001
+## Title: Stone Reminders for Daylight
+## Notes: Clickable stone reminders and a missing-pet summon picker styled by Daylight UI.
+## Author: Baraius
+## Version: 1.2.1
+## Dependencies: DaylightUI
+## Category: DaylightUI Plugins
+## Group: DaylightStones
+
+Stones.lua
