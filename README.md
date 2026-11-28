@@ -1,24 +1,16 @@
 # Stone Reminders for Daylight
 
-Clickable warlock stone reminders and a pet picker for Daylight UI.
+Keep a warlock’s preparation reminders together in a Daylight-styled companion for WoW Forever.
 
-For **World of Warcraft: Forever** (interface 16001).
+- Clickable healthstone, soulstone, and spellstone reminders.
+- A missing-pet summon picker using the spells your character actually knows.
+- Compact controls styled for DaylightUI.
 
-- Healthstone, soulstone and spellstone reminders.
-- Missing-pet summon picker using known spells.
-- Daylight-styled controls for warlock characters.
+## Setup
 
-## Requirements
+Requires [DaylightUI](https://www.curseforge.com/wow/addons/daylightui). Enable the companion on your warlock and use the Daylight plugin settings.
 
-DaylightUI
-
-## Controls
-
-Daylight UI plugin settings.
-
-## Installation
-
-Install through CurseForge or extract the ZIP into your Forever Interface/AddOns folder. Keep the packaged folder name `DaylightStones` unchanged; this also preserves existing saved settings. Enable the listed dependencies.
+[Source code](https://github.com/bhuddleston42/StoneReminders) · [Report an issue](https://github.com/bhuddleston42/StoneReminders/issues)
 
 ## Publishing
 
