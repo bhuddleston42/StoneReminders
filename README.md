@@ -2,6 +2,8 @@
 
 Keep a warlock’s preparation reminders together in a Daylight-styled companion for WoW Forever.
 
+![Appearance preview of stone and pet reminders](https://media.forgecdn.net/attachments/2316/20/stone-reminders-preview-png.png)
+
 - Clickable healthstone, soulstone, and spellstone reminders.
 - A missing-pet summon picker using the spells your character actually knows.
 - Compact controls styled for DaylightUI.
