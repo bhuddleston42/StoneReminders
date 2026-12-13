@@ -18,6 +18,6 @@ Open **DaylightUI → Plugins → Stone Reminders** on your warlock. Show the ri
 
 ## Inspiration
 
-Thanks to ForgottenGuardian for Mage's Table and to Infernal for creating the original vanilla WoW Necrosis. Both inspired the floating spell ring. [Mage's Table (DaylightUI Plugin)](https://www.curseforge.com/wow/addons/mages-table-daylightui-plugin) · [Original Necrosis credits](https://github.com/ericraio/vanilla-wow-addons/blob/master/n/Necrosis/Necrosis.lua#L1-L12)
+Thanks to ForgottenGuardian for [Mage's Table](https://www.curseforge.com/wow/addons/mages-table-daylightui-plugin) and to Infernal for the original [Necrosis](https://www.curseforge.com/wow/addons/necrosis). Both inspired the floating spell ring.
 
 [Report an issue](https://github.com/bhuddleston42/StoneReminders/issues)
