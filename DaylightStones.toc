@@ -1,11 +1,12 @@
 ## Interface: 16001
 ## Title: Stone Reminders for Daylight
-## Notes: Clickable stone reminders and a missing-pet summon picker styled by Daylight UI.
+## Notes: A clickable warlock spell ring, Soul Shard count and preparation reminders for DaylightUI.
 ## Author: Baraius
-## Version: 1.2.1
+## Version: 1.3.4
 ## X-Curse-Project-ID: 1836134
 ## Dependencies: DaylightUI
 ## Category: DaylightUI Plugins
 ## Group: DaylightStones
 
+WarlockTable.lua
 Stones.lua

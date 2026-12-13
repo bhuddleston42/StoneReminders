@@ -1,4 +1,4 @@
-local ADDON = ...
+local ADDON, ns = ...
 local DUI = DaylightUI
 local API = DUI and DUI.API
 if not API or API.major ~= 1 then return end
@@ -7,9 +7,20 @@ local Stones = {}
 local holder, buttons, module, build, me, petMenu, petRows
 local preview, queued = false, false
 local WIDTH, HEIGHT, GAP = 132, 30, 6
+local tableUI
+local demonArmor = { 687, 696, 706, 1086, 11733, 11734, 11735, 27260 }
+local felArmor = { 28176, 28189 }
+local spellstone = { 2362, 17727, 17728, 28172 }
 
 -- Item and spell identifiers are game data. Ranks run from lowest to highest.
 local ranks = {
+    firestone = {
+        { spell = 6366, items = { 1254 } },
+        { spell = 17951, items = { 13699 } },
+        { spell = 17952, items = { 13700 } },
+        { spell = 17953, items = { 13701 } },
+        { spell = 27250, items = { 22128 } },
+    },
     healthstone = {
         { spell = 6201, items = { 5512, 19004, 19005 } },
         { spell = 6202, items = { 5511, 19006, 19007 } },
@@ -65,6 +76,70 @@ local function readStone(list)
     return learned, owned, unknown
 end
 
+local function best(ids)
+    for i = #ids, 1, -1 do if known(ids[i]) then return ids[i] end end
+end
+
+local function armorMissing()
+    -- Ask about armor specifically when possible. An unrelated buff with a
+    -- restricted spell ID should not suppress a missing-armor reminder.
+    local lookup = C_UnitAuras.GetPlayerAuraBySpellID
+    if lookup then
+        local certain = true
+        for _, family in ipairs({ demonArmor, felArmor }) do
+            for _, id in ipairs(family) do
+                local ok, aura = pcall(lookup, id)
+                if not ok or not readable(aura) then certain = false
+                elseif aura then return false end
+            end
+        end
+        if certain then return true end
+    end
+    for i = 1, 80 do
+        local aura = C_UnitAuras.GetAuraDataByIndex("player", i, "HELPFUL")
+        if not readable(aura) then return false end
+        if not aura then return true end
+        if not readable(aura.spellId) then return false end
+        for _, family in ipairs({ demonArmor, felArmor }) do
+            for _, id in ipairs(family) do if id == aura.spellId then return false end end
+        end
+    end
+    return false
+end
+
+local function soulMacro(id)
+    local target = module.db.soulTarget == "target" and "[help,nodead]" or "[@player]"
+    return "/use " .. target .. " item:" .. id .. "; [@player] item:" .. id
+end
+
+local function tableActions(shards)
+    local actions = {}
+    local function add(id, name, needsShard)
+        if id and known(id) then
+            actions[#actions + 1] = { spell = id, title = C_Spell.GetSpellName and C_Spell.GetSpellName(id) or name,
+                texture = C_Spell.GetSpellTexture(id), blocked = needsShard and (shards or 0) == 0 }
+        end
+    end
+    for _, pet in ipairs(petSpells) do add(pet.id, "Summon " .. pet.name, pet.shard) end
+    local health = readStone(ranks.healthstone)
+    add(health and health.spell, "Create Healthstone", true)
+    local fire = readStone(ranks.firestone)
+    add(fire and fire.spell, "Create Firestone", true)
+    add(best(spellstone), "Create Spellstone", true)
+    if not (C_GameRules and C_GameRules.IsHardcoreActive and C_GameRules.IsHardcoreActive()) then
+        local soul, item = readStone(ranks.soulstone)
+        if item then
+            actions[#actions + 1] = { macro = soulMacro(item), title = "Apply Soulstone", texture = C_Item.GetItemIconByID(item) }
+        else
+            add(soul and soul.spell, "Create Soulstone", true)
+        end
+    end
+    add(best(demonArmor), "Demon Armor")
+    add(best(felArmor), "Fel Armor")
+    add(698, "Ritual of Summoning", true)
+    return actions
+end
+
 local function coolingDown(item)
     local fn = C_Item.GetItemCooldown or (C_Container and C_Container.GetItemCooldown) or GetItemCooldown
     if not fn then return nil end
@@ -117,6 +192,7 @@ end
 
 local function refreshStyle()
     if not holder or InCombatLockdown() then return end
+    if tableUI then tableUI.Style() end
     local colors = API.Colors()
     for _, button in ipairs(buttons) do
         API.Skin(button.panel, { bgAlpha = 0.35, noBevel = true })
@@ -144,17 +220,18 @@ local function makeButton(kind)
     local title = API.Text(panel, "body", "LEFT")
     title:SetPoint("LEFT", 32, 0)
     local button = { panel = panel, title = title, icon = icon,
-        label = kind == "healthstone" and "Healthstone" or (kind == "pet" and "Pet" or "Soulstone") }
+        label = ({ healthstone = "Healthstone", pet = "Pet", soulstone = "Soulstone", armor = "Armor", firestone = "Firestone" })[kind] }
     local click = CreateFrame("Button", "DaylightStones_" .. kind, panel,
-        kind ~= "pet" and "SecureActionButtonTemplate" or nil)
+        kind ~= "pet" and "SecureActionButtonTemplate" or "SecureHandlerClickTemplate")
     click:SetAllPoints(panel)
     click:SetFrameLevel(panel:GetFrameLevel() + 1)
     if kind == "pet" then
         click:RegisterForClicks("LeftButtonUp", "RightButtonUp")
-        click:SetScript("OnClick", function()
-            if InCombatLockdown() or button.sample then return end
-            if petMenu:IsShown() then petMenu:Hide() else petMenu:Show() end
-        end)
+        click:SetAttribute("_onclick", [[
+            if self:GetAttribute("preview") then return end
+            local menu = self:GetFrameRef("petMenu")
+            if menu:IsShown() then menu:Hide() else menu:Show() end
+        ]])
     else
         click:RegisterForClicks("AnyUp", "AnyDown")
     end
@@ -200,6 +277,7 @@ local function makePetMenu()
         petRows[i] = row
     end
     petMenu:Hide()
+    SecureHandlerSetFrameRef(buttons[3].click, "petMenu", petMenu)
 end
 
 local function refreshPets(sample, quiet)
@@ -246,23 +324,34 @@ end
 
 local function showButton(button, state, slot, sample)
     local click = button.click
+    if button.label == "Pet" then click:SetAttribute("preview", sample == true) end
     click:SetAttribute("type1", nil)
     click:SetAttribute("spell1", nil)
     click:SetAttribute("macrotext1", nil)
+    if button.label == "Firestone" then
+        click:SetAttribute("item1", nil)
+        click:SetAttribute("target-slot", nil)
+    end
     if not state then button.panel:Hide(); return end
     if not sample then
         if state.action == "spell" then
             click:SetAttribute("type1", "spell")
             click:SetAttribute("spell1", state.id)
+        elseif state.action == "weapon" then
+            click:SetAttribute("item1", "item:" .. state.id)
+            click:SetAttribute("target-slot", 16)
+            click:SetAttribute("type1", "item")
         elseif state.action == "item" then
-            local target = module.db.soulTarget == "target" and "[help,nodead]" or "[@player]"
             click:SetAttribute("type1", "macro")
-            click:SetAttribute("macrotext1", "/use " .. target .. " item:" .. state.id .. "; [@player] item:" .. state.id)
+            click:SetAttribute("macrotext1", soulMacro(state.id))
         end
     end
     if sample then state.detail = "Preview" end
     button.sample = sample
-    button.title:SetText(button.label)
+    local compact = module.db.display == "both"
+    local width = compact and HEIGHT or WIDTH
+    button.panel:SetSize(width, HEIGHT)
+    button.title:SetText(compact and "" or button.label)
     button.actionTitle = state.title
     button.actionDetail = state.detail
     if state.action == "item" and module.db.soulTarget == "target" and not sample then
@@ -272,7 +361,8 @@ local function showButton(button, state, slot, sample)
         (state.action == "item" and C_Item.GetItemIconByID(state.id) or C_Spell.GetSpellTexture(state.id)))
     button.icon:SetDesaturated(not sample and state.action == nil)
     button.panel:ClearAllPoints()
-    button.panel:SetPoint("TOPLEFT", holder, "TOPLEFT", (slot - 1) * (WIDTH + GAP), 0)
+    local anchor = compact and tableUI and tableUI.reminderDock or holder
+    button.panel:SetPoint("TOPLEFT", anchor, "TOPLEFT", (slot - 1) * (width + GAP), 0)
     button.panel:Show()
 end
 
@@ -285,13 +375,41 @@ function Stones.Refresh()
     local _, class = UnitClass("player")
     local quiet = class ~= "WARLOCK" or not db.enabled or UnitIsDeadOrGhost("player") or
         IsMounted() or UnitOnTaxi("player") or (db.muteResting and IsResting())
+    local showTable = class == "WARLOCK" and db.enabled and db.display ~= "reminders"
+    if showTable and not tableUI then tableUI = ns.NewWarlockTable(me) end
+    if tableUI then
+        local shards = showTable and count(6265)
+        tableUI.Refresh(showTable, shards, showTable and tableActions(shards), db.scale)
+    end
+    quiet = quiet or db.display == "table"
+    sample = sample and db.display ~= "table"
     local states = {}
     states[3] = refreshPets(sample, quiet)
     if sample then
         states[1] = { action = "spell", id = 6201, title = "Create Healthstone" }
         states[2] = { action = "spell", id = 693, title = "Create Soulstone" }
+        states[4] = { action = "spell", id = 687, title = "Armor" }
+        states[5] = { action = "spell", id = 6366, title = "Firestone" }
     elseif not quiet then
         local shards = count(6265)
+        if db.firestone and GetWeaponEnchantInfo then
+            local ok, imbued = pcall(GetWeaponEnchantInfo)
+            if ok and readable(imbued) and not imbued then
+                local fire, carried, unknown = readStone(ranks.firestone)
+                if carried then
+                    states[5] = { action = "weapon", id = carried, icon = carried,
+                        title = "Apply Firestone", detail = "Click to imbue your main-hand weapon" }
+                elseif fire and not unknown then
+                    local ready = shards and shards > 0
+                    states[5] = { action = ready and "spell" or nil, id = fire.spell, icon = fire.items[1],
+                        title = "Create Firestone", detail = ready and "Click to create" or "Need a Soul Shard" }
+                end
+            end
+        end
+        local armor = db.armor and (best(felArmor) or best(demonArmor))
+        if armor and armorMissing() then
+            states[4] = { action = "spell", id = armor, title = "Armor missing", detail = "Click to cast armor" }
+        end
         local rank, item, unknown = readStone(ranks.healthstone)
         states[1] = Stones.Decide("healthstone", { enabled = db.healthstone, rank = rank, owned = item,
             unknown = unknown, shards = shards })
@@ -306,11 +424,15 @@ function Stones.Refresh()
         end
     end
     local slot = 0
-    for i = 1, 3 do
+    for i = 1, #buttons do
         if states[i] then slot = slot + 1 end
         showButton(buttons[i], states[i], slot, sample)
     end
-    holder:SetSize(math.max(WIDTH, slot * (WIDTH + GAP) - GAP), HEIGHT)
+    local width = db.display == "both" and HEIGHT or WIDTH
+    holder:SetSize(math.max(width, slot * (width + GAP) - GAP), HEIGHT)
+    if tableUI and db.display == "both" then
+        tableUI.reminderDock:SetSize(math.max(width, slot * (width + GAP) - GAP), HEIGHT)
+    end
     holder:SetScale(db.scale)
 end
 
@@ -365,20 +487,24 @@ build = function()
     holder:SetSize(WIDTH * 3 + GAP * 2, HEIGHT)
     holder:SetPoint(unpack(Stones.DefaultPosition()))
     holder:SetClampedToScreen(true)
-    buttons = { makeButton("healthstone"), makeButton("soulstone"), makeButton("pet") }
+    buttons = { makeButton("healthstone"), makeButton("soulstone"), makeButton("pet"), makeButton("armor"), makeButton("firestone") }
     makePetMenu()
-    RegisterStateDriver(holder, "visibility", "[combat][dead][mounted] hide; show")
+    RegisterStateDriver(holder, "visibility", "[@player,dead][mounted] hide; show")
     me.RegisterMover(holder, "reminders", "Stone reminders", Stones.DefaultPosition)
     me.RegisterTestPart("reminders", "Stone reminders")
     refreshStyle()
 end
 module = DUI:RegisterModule(ADDON, {
     plugin = ADDON, label = "Stone Reminders",
-    defaults = { enabled = true, healthstone = true, soulstone = true, soulTarget = "self", muteResting = false, scale = 1, pet = true },
+    defaults = { enabled = true, display = "both", armor = true, firestone = true, healthstone = true, soulstone = true, soulTarget = "self", muteResting = false, scale = 1, pet = true },
     options = { pages = { { id = "main", label = "Stone Reminders",
-        desc = "Click a reminder to create a missing stone or apply a ready Soulstone. Reminders rest during combat and travel.",
+        desc = "Warlock controls stay available in combat. Actions follow the game's combat restrictions; preparation reminders refresh out of combat.",
         groups = { { label = "Reminders", items = {
-            { type = "toggle", key = "enabled", label = "Enable reminders" },
+            { type = "toggle", key = "enabled", label = "Enable warlock controls" },
+            { type = "dropdown", key = "display", label = "Show",
+                values = { both = "Table and reminders", reminders = "Floating reminders only", table = "Warlock table only" } },
+            { type = "toggle", key = "armor", label = "Missing armor" },
+            { type = "toggle", key = "firestone", label = "Firestone for an unimbued weapon" },
             { type = "toggle", key = "healthstone", label = "Healthstone" },
             { type = "toggle", key = "soulstone", label = "Soulstone" },
             { type = "dropdown", key = "soulTarget", label = "Apply Soulstone to",

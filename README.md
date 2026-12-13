@@ -1,27 +1,23 @@
 # Stone Reminders for Daylight
 
-Keep a warlock’s preparation reminders together in a Daylight-styled companion for WoW Forever.
+Click the floating Soul Shard to open your warlock's spell ring. Summon a demon, create a Healthstone or refresh your armor, then click the shard again to tuck the ring away. The number on the shard shows how many you have left.
 
-![Appearance preview of stone and pet reminders](https://media.forgecdn.net/attachments/2316/20/stone-reminders-preview-png.png)
+![The closed floating control showing two Soul Shards](docs/images/floating-control.png)
 
-- Clickable healthstone, soulstone, and spellstone reminders.
-- A missing-pet summon picker using the spells your character actually knows.
-- Compact controls styled for DaylightUI.
+The ring fills with spells your warlock knows. You can open it in combat, and each spell follows its usual casting rules.
 
-## Setup
+![The same control expanded into eight clickable spell buttons](docs/images/action-ring.png)
 
-Requires [DaylightUI](https://www.curseforge.com/wow/addons/daylightui). Enable the companion on your warlock and use the Daylight plugin settings.
+Missing a Healthstone, armor buff or demon? Look just above the shard. Click the reminder to create your stone, cast your armor or pick a demon to summon. If you're out of Soul Shards, the reminder tells you what you need.
 
-[Source code](https://github.com/bhuddleston42/StoneReminders) · [Report an issue](https://github.com/bhuddleston42/StoneReminders/issues)
+![Healthstone, armor and missing-pet reminders directly above the shard](docs/images/reminders.png)
 
-## Publishing
+## Make it yours
 
-Push a stable annotated version tag matching the TOC, such as `v1.2.1`, to publish. GitHub Actions validates the source and packages a GitHub release; the connected CurseForge native packager handles the CurseForge Release file through its push webhook. No CurseForge publishing token belongs in this repository or its Actions secrets.
+Open **DaylightUI → Plugins → Stone Reminders** on your warlock. Show the ring and reminders together, or choose either on its own. You can move and resize the control, choose which reminders appear and mute them in towns and inns. Requires [DaylightUI](https://www.curseforge.com/wow/addons/daylightui) for WoW Forever.
 
-## Feedback
+## Inspiration
 
-[Report an issue](https://github.com/bhuddleston42/StoneReminders/issues) with the addon version, expected behavior and Lua error if available.
+Thanks to ForgottenGuardian for Mage's Table and to Infernal for creating the original vanilla WoW Necrosis. Both inspired the floating spell ring. [Mage's Table (DaylightUI Plugin)](https://www.curseforge.com/wow/addons/mages-table-daylightui-plugin) · [Original Necrosis credits](https://github.com/ericraio/vanilla-wow-addons/blob/master/n/Necrosis/Necrosis.lua#L1-L12)
 
-## Testing
-
-Release packaging and Lua syntax are checked automatically. Included regression tests use simulated game APIs. Real gameplay and combinations of third-party addons can expose additional issues; please report them.
+[Report an issue](https://github.com/bhuddleston42/StoneReminders/issues)

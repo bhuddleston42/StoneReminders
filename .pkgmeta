@@ -10,5 +10,6 @@ ignore:
   - tests
   - tools
   - assets
+  - docs
 required-dependencies:
   - daylightui
