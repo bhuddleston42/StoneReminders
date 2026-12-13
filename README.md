@@ -14,10 +14,10 @@ Missing a Healthstone, armor buff or demon? Look just above the shard. Click the
 
 ## Make it yours
 
-Open **DaylightUI → Plugins → Stone Reminders** on your warlock. Show the ring and reminders together, or choose either on its own. You can move and resize the control, choose which reminders appear and mute them in towns and inns. Requires [DaylightUI](https://www.curseforge.com/wow/addons/daylightui) for WoW Forever.
+Open **DaylightUI → Plugins → Stone Reminders** on your warlock. Show the ring and reminders together, or choose either on its own. You can move and resize the control, choose which reminders appear and mute them in towns and inns. Requires [DaylightUI](https://github.com/dayightt/DaylightUI) for WoW Forever.
 
 ## Inspiration
 
-Thanks to ForgottenGuardian for [Mage's Table](https://www.curseforge.com/wow/addons/mages-table-daylightui-plugin) and to Infernal for the original [Necrosis](https://www.curseforge.com/wow/addons/necrosis). Both inspired the floating spell ring.
+Thanks to ForgottenGuardian for Mage's Table and to Infernal for the original [Necrosis](https://github.com/reckhou/Necrosis-OG). Both inspired the floating spell ring.
 
 [Report an issue](https://github.com/bhuddleston42/StoneReminders/issues)
