@@ -1,3 +1,7 @@
+## 1.4.0
+
+- Save named profiles for reminders, targeting and scale. Share future changes or copy settings once.
+
 ## 1.3.4
 
 - Click the floating Soul Shard to open your warlock spell ring, including known demon summons, stone creation and armor spells.

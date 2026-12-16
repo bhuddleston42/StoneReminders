@@ -500,6 +500,7 @@ module = DUI:RegisterModule(ADDON, {
     options = { pages = { { id = "main", label = "Stone Reminders",
         desc = "Warlock controls stay available in combat. Actions follow the game's combat restrictions; preparation reminders refresh out of combat.",
         groups = { { label = "Reminders", items = {
+            { type = "button", label = "Stone Reminders", text = "Profiles", func = function() if ns.ShowProfiles then ns.ShowProfiles() end end },
             { type = "toggle", key = "enabled", label = "Enable warlock controls" },
             { type = "dropdown", key = "display", label = "Show",
                 values = { both = "Table and reminders", reminders = "Floating reminders only", table = "Warlock table only" } },
@@ -521,6 +522,7 @@ module = DUI:RegisterModule(ADDON, {
         module = self
         Stones.Queue()
     end,
+    OnSettingChanged = function() refreshStyle(); Stones.Queue() end,
     OnSettingsChanged = function() refreshStyle(); Stones.Queue() end,
     OnStyleChanged = function() refreshStyle() end,
 })

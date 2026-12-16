@@ -12,6 +12,12 @@ Missing a Healthstone, armor buff or demon? Look just above the shard. Click the
 
 ![Healthstone, armor and missing-pet reminders directly above the shard](docs/images/reminders.png)
 
+## Named settings profiles
+
+Open **Profiles** to save reminders, targeting and scale. Each character starts with a separate profile. Choose a profile under **Current profile** to share future edits. **Copy from** replaces the active settings once. Use **Save as** first if you want a separate copy. Switching profiles takes effect in game.
+
+Reminder choices, targeting and scale transfer. Daylight keeps its own frame positions.
+
 ## Make it yours
 
 Open **DaylightUI → Plugins → Stone Reminders** on your warlock. Show the ring and reminders together, or choose either on its own. You can move and resize the control, choose which reminders appear and mute them in towns and inns. Requires [DaylightUI](https://github.com/dayightt/DaylightUI) for WoW Forever.
