@@ -22,6 +22,10 @@ Reminder choices, targeting and scale transfer. Daylight keeps its own frame pos
 
 Open **DaylightUI → Plugins → Stone Reminders** on your warlock. Show the ring and reminders together, or choose either on its own. You can move and resize the control, choose which reminders appear and mute them in towns and inns. Requires [DaylightUI](https://github.com/dayightt/DaylightUI) for WoW Forever.
 
+## UI support
+
+**Daylight** is required. The reminders and demon menu use your Daylight panel style. Move the spell ring and reminders with Daylight’s layout controls.
+
 ## Inspiration
 
 Thanks to ForgottenGuardian for Mage's Table and to Infernal for the original [Necrosis](https://github.com/reckhou/Necrosis-OG). Both inspired the floating spell ring.
