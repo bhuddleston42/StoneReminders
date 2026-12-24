@@ -2,7 +2,7 @@
 ## Title: Stone Reminders for Daylight
 ## Notes: A clickable warlock spell ring, Soul Shard count and preparation reminders for DaylightUI.
 ## Author: Baraius
-## Version: 1.4.0
+## Version: 1.4.1
 ## SavedVariables: DaylightStonesProfilesDB
 ## X-Curse-Project-ID: 1836134
 ## Dependencies: DaylightUI
@@ -13,5 +13,6 @@ Libs\LibStub.lua
 WarlockTable.lua
 Stones.lua
 Libs\StewardProfiles.lua
+WhatsNew.lua
 Libs\StewardSettings.lua
 Profiles.lua

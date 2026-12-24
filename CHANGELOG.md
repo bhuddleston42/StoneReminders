@@ -1,3 +1,9 @@
+## 1.4.1
+
+### New
+
+- Open **What's New** in settings to read recent changes in game.
+
 ## 1.4.0
 
 - Save named profiles for reminders, targeting and scale. Share future changes or copy settings once.
